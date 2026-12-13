@@ -215,10 +215,16 @@ def enviar_nivel(conexion, nivel):
 
 
 def abrir_serie(puerto, baudios):
-    """Abre el puerto serie; devuelve None si no está disponible."""
+    """Abre el puerto serie o una URL de pyserial (p. ej. `loop://`).
+
+    Devuelve None si no está disponible.
+    """
     try:
         import serial  # pyserial
 
+        if "://" in puerto:
+            # Pruebas sin hardware: `loop://` reenvía lo escrito a la lectura.
+            return serial.serial_for_url(puerto, baudios, timeout=1)
         return serial.Serial(puerto, baudios, timeout=1)
     except Exception as error:
         print("[aviso] No se pudo abrir el puerto serie %s: %s" % (puerto, error))
@@ -291,10 +297,19 @@ def main(argv=None):
             conexion.close()
         return 1
 
+    fps = captura.get(cv2.CAP_PROP_FPS) or 25.0
+    es_archivo = isinstance(fuente, str)
+    n_frame = 0
+
+    def reloj():
+        # Video de archivo: tiempo del propio video, independiente de la velocidad de CPU.
+        # Cámara: reloj de pared.
+        return n_frame / fps if es_archivo else time.time()
+
     muestras = []
     acumulados = [0, 0, 0]  # frontales, perfiles, n_muestras
-    inicio_ventana = time.time()
-    ultimo_muestreo = 0.0
+    inicio_ventana = reloj()
+    ultimo_muestreo = -config.INTERVALO_MUESTREO_S  # analiza el primer fotograma
 
     print("[info] Procesando video. Ventana = %.0f s." % args.ventana)
     try:
@@ -302,8 +317,8 @@ def main(argv=None):
             ok, fotograma = captura.read()
             if not ok:
                 break
-
-            ahora = time.time()
+            n_frame += 1
+            ahora = reloj()
 
             # Descarte de fotogramas: analiza uno cada INTERVALO_MUESTREO_S.
             if ahora - ultimo_muestreo >= config.INTERVALO_MUESTREO_S:
