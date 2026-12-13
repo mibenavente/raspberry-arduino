@@ -1,0 +1,10 @@
+fecha_hora,atencion_pct,analisis,ruido,nivel,tipo
+2026-12-13T14:33:29,10.0,muestras=10;frontales=1;perfiles=0,0,2,alerta
+2026-12-13T14:33:30,70.0,muestras=10;frontales=10;perfiles=0,0,0,periodica
+2026-12-13T14:33:31,34.2,muestras=10;frontales=8;perfiles=5,0,2,alerta
+2026-12-13T14:33:32,55.8,muestras=10;frontales=12;perfiles=6,0,1,periodica
+2026-12-13T14:33:33,50.0,muestras=10;frontales=9;perfiles=0,0,1,periodica
+2026-12-13T14:33:34,90.0,muestras=10;frontales=14;perfiles=0,0,0,periodica
+2026-12-13T14:33:35,60.0,muestras=10;frontales=7;perfiles=2,0,1,periodica
+2026-12-13T14:33:36,45.0,muestras=10;frontales=6;perfiles=3,0,1,periodica
+2026-12-13T14:33:37,0.0,muestras=5;frontales=0;perfiles=1,0,2,alerta
