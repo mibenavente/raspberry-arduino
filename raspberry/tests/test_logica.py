@@ -12,13 +12,16 @@ import sys
 import tempfile
 import unittest
 
-# Permite importar `config` e `indicador` desde el directorio raspberry/.
-RASPBERRY_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if RASPBERRY_DIR not in sys.path:
-    sys.path.insert(0, RASPBERRY_DIR)
+# Permite importar `config`, `indicador` y el simulador.
+TESTS_DIR = os.path.dirname(os.path.abspath(__file__))
+RASPBERRY_DIR = os.path.dirname(TESTS_DIR)
+for ruta in (TESTS_DIR, RASPBERRY_DIR):
+    if ruta not in sys.path:
+        sys.path.insert(0, ruta)
 
 import config
 import indicador
+import simulador_arduino
 
 
 class TestNivelDe(unittest.TestCase):
@@ -158,6 +161,49 @@ class TestEstadoSerie(unittest.TestCase):
         self.assertEqual(ruido, 300)
         self.assertTrue(listo)
         self.assertEqual(pulsaciones, 2)
+
+
+class TestSimuladorArduino(unittest.TestCase):
+    """Funciones puras del simulador del Arduino."""
+
+    def test_generar_ruido_dentro_de_rango(self):
+        import random
+
+        rng = random.Random(1234)
+        for _ in range(100):
+            valor = simulador_arduino.generar_ruido(rng, 0, 1023)
+            self.assertGreaterEqual(valor, 0)
+            self.assertLessEqual(valor, 1023)
+
+    def test_generar_ruido_rango_invertido(self):
+        import random
+
+        rng = random.Random(1)
+        valor = simulador_arduino.generar_ruido(rng, 500, 100)
+        self.assertGreaterEqual(valor, 100)
+        self.assertLessEqual(valor, 500)
+
+    def test_parsear_nivel_valido(self):
+        self.assertEqual(simulador_arduino.parsear_nivel("NIVEL:0\n"), 0)
+        self.assertEqual(simulador_arduino.parsear_nivel("NIVEL:2\r\n"), 2)
+
+    def test_parsear_nivel_acota(self):
+        self.assertEqual(simulador_arduino.parsear_nivel("NIVEL:9"), 2)
+        self.assertEqual(simulador_arduino.parsear_nivel("NIVEL:-3"), 0)
+
+    def test_parsear_nivel_invalido(self):
+        self.assertIsNone(simulador_arduino.parsear_nivel("RUIDO,10"))
+        self.assertIsNone(simulador_arduino.parsear_nivel("NIVEL:x"))
+        self.assertIsNone(simulador_arduino.parsear_nivel(None))
+
+    def test_nivel_a_texto(self):
+        self.assertIn("verde", simulador_arduino.nivel_a_texto(0))
+        self.assertIn("amarillo", simulador_arduino.nivel_a_texto(1))
+        self.assertIn("rojo", simulador_arduino.nivel_a_texto(2))
+
+    def test_formatear_ruido(self):
+        self.assertEqual(simulador_arduino.formatear_ruido(512), "RUIDO,512\n")
+        self.assertEqual(simulador_arduino.formatear_ruido(0), "RUIDO,0\n")
 
 
 if __name__ == "__main__":
