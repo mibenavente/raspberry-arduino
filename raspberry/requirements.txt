@@ -1,0 +1,4 @@
+# Dependencias permitidas por el enunciado (ninguna adicional).
+pyserial>=3.5
+# OpenCV 5.x eliminó la API clásica CascadeClassifier; se fija < 5.
+opencv-python-headless>=4.5,<5
